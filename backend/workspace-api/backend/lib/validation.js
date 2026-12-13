@@ -77,6 +77,7 @@ export function invoiceInput(value, type) {
     throw new HttpError(400, 'Súčet položiek nesúhlasí s celkovou sumou.');
   }
   const issueDate = date(value.issue_date ?? value.date, 'Vystavenie', true);
+  if (type === 'input' && !value.due_date) throw new HttpError(400, 'Vyplňte dátum splatnosti prijatej faktúry.');
   const dueDate = date(value.due_date, 'Splatnosť');
   if (dueDate && dueDate < issueDate) throw new HttpError(400, 'Splatnosť nesmie byť pred vystavením.');
   const currency = text(value.currency || 'EUR', 'Mena', { max: 3 }).toUpperCase();
