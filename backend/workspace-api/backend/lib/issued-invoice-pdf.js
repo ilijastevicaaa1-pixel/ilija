@@ -1,3 +1,4 @@
+import { formatInvoiceDate as date } from './pdf-date.js';
 import PDFDocument from 'pdfkit';
 import { fileURLToPath } from 'node:url';
 import { invoiceAmounts } from '../../shared/amounts.mjs';
@@ -7,7 +8,7 @@ import { HttpError } from './validation.js';
 const fonts=fileURLToPath(new URL('../node_modules/pdfjs-dist/standard_fonts/',import.meta.url));
 const clean=value=>String(value ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
 const compact=value=>clean(value).replace(/\s+/g,' ').trim();
-const date=value=>{const [year,month,day]=String(value).slice(0,10).split('-');return `${day}. ${month}. ${year}`;};
+
 const money=value=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(value));
 const number=(value,digits=2)=>new Intl.NumberFormat('sk-SK',{maximumFractionDigits:digits}).format(Number(value));
 

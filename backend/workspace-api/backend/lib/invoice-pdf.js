@@ -1,3 +1,4 @@
+import { formatInvoiceDate as day } from './pdf-date.js';
 import PDFDocument from 'pdfkit';
 import { fileURLToPath } from 'node:url';
 import { invoiceAmounts } from '../../shared/amounts.mjs';
@@ -5,10 +6,7 @@ import { invoiceAmounts } from '../../shared/amounts.mjs';
 const fonts=fileURLToPath(new URL('../node_modules/pdfjs-dist/standard_fonts/',import.meta.url));
 const plain=value=>String(value??'—').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
 const compact=value=>plain(value).replace(/\s+/g,' ').trim()||'—';
-const day=value=>{
-  const match=String(value??'').slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return match?match[3]+'. '+match[2]+'. '+match[1]:'Neuvedený';
-};
+
 
 // Export exactly the saved record; missing identity and tax information is never invented.
 export function invoicePdf(invoice,{type='input',companyName=''}={}){
