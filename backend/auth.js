@@ -6,14 +6,14 @@ const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_key';
 const JWT_EXPIRES_IN = '7d';
 
 export async function loginUser(email, password) {
-  console.log('loginUser: email:', email, 'password:', password);
+
   const db = await getDb();
 
   const { rows } = await db.query(
     'SELECT id, email, password_hash, role, company_id FROM users WHERE email = $1',
     [email]
   );
-  console.log('loginUser: rezultat upita iz baze:', rows);
+
 
   const user = rows[0];
   if (!user) {

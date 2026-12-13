@@ -6,7 +6,7 @@ import { getDb } from "../db.js";
 const router = express.Router();
 
 router.post("/login", async (req, res) => {
-  console.log("LOGIN BODY:", req.body);
+
   const { email, password } = req.body || {};
   const loginField = email || req.body?.username;
 
@@ -18,7 +18,6 @@ router.post("/login", async (req, res) => {
     );
     const user = result.rows[0];
 
-    console.log("USER ROW:", user);
 
     if (!user) {
       return res.status(400).json({ message: "Korisnik ne postoji" });

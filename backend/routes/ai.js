@@ -51,7 +51,6 @@ router.post('/command', async (req, res) => {
   try {
     const { text, context } = req.body;
 
-    console.log('[AI /command] FULL REQUEST BODY:', req.body);
     console.log('[AI /command] text/context presence:', {
       hasText: typeof text === 'string' && text.trim().length > 0,
       hasContext: !!context
@@ -187,11 +186,6 @@ router.post('/command', async (req, res) => {
       Authorization: `Bearer ${apiKey}`
     };
 
-    console.log('[AI] Sending to AI:', {
-      url,
-      model: body.model,
-      preview: text.substring(0, 100) + '...'
-    });
 
     const aiRes = await nodeFetch(url, {
       method: 'POST',
@@ -200,11 +194,7 @@ router.post('/command', async (req, res) => {
     });
 
     const rawText = await aiRes.text();
-    console.log('[AI] LLAMA/raw diagnostics:', {
-      status: aiRes.status,
-      contentType: aiRes.headers.get('content-type'),
-      textHead: rawText ? rawText.slice(0, 2000) : ''
-    });
+
     let aiData;
 
     try {
@@ -214,8 +204,8 @@ router.post('/command', async (req, res) => {
     }
 
     console.log('[AI /command] HTTP STATUS:', aiRes.status);
-    console.log('[AI /command] RAW RESPONSE:', rawText);
-    console.log('[AI /command] Parsed JSON:', aiData);
+
+
 
     if (aiData.error) {
       return res.status(400).json({ reply: aiData.error.message || 'Greška u AI.' });
@@ -262,9 +252,8 @@ router.post('/command', async (req, res) => {
     // ===============================
     const newContext = extractContext(reply, context);
 
-    console.log('=== FINAL AI RESPONSE ===');
-    console.log('reply:', reply);
-    console.log('context:', newContext);
+
+
 
     res.json({ reply, context: newContext });
   } catch (e) {

@@ -11,15 +11,15 @@ const { Pool } = pg;
 // =========================
 // DEBUG ISPIS ENV VARIJABLI
 // =========================
-console.log("=== RENDER ENV DEBUG ===");
-console.log("NODE_ENV:", process.env.NODE_ENV);
-console.log("PG_HOST:", process.env.PG_HOST);
-console.log("PG_USER:", process.env.PG_USER);
-console.log("PG_PASSWORD:", process.env.PG_PASSWORD);
-console.log("PG_DATABASE:", process.env.PG_DATABASE);
-console.log("PG_PORT:", process.env.PG_PORT);
-console.log("DATABASE_URL:", process.env.DATABASE_URL);
-console.log("========================");
+
+
+
+
+
+
+
+
+
 
 // =========================
 // KONFIGURACIJA POOLA
@@ -40,9 +40,8 @@ const poolConfig = process.env.DATABASE_URL
     ssl: false  // Disable SSL for local/dev connections
   };
 
-console.log("=== DEBUG POOL CONFIG ===");
-console.log(poolConfig);
-console.log("========================");
+
+
 
 const pool = new Pool(poolConfig);
 
