@@ -1,3 +1,4 @@
+import {createNvidiaVoiceService,voiceUsesNvidia} from './nvidia-voice.js';
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import {createOpenAIService} from './openai-service.js';
@@ -6,7 +7,7 @@ import {assistantReply} from './assistant.js';
 import {readEditorProvider,readEditorKey,readEditorVoice} from './lib/editor-ai.js';
 
 // These routes have no database imports or initialization jobs.
-export function createAssistantRouter({ai,groq,secret=()=>process.env.JWT_SECRET}={}){
+export function createAssistantRouter({ai,groq,nvidia=createNvidiaVoiceService(),voiceProvider=()=>(process.env.AAP_VOICE_PROVIDER || (process.env.RENDER_EXTERNAL_HOSTNAME === 'knjigovodstvo-backend.onrender.com' && process.env.NVIDIA_API_KEY ? 'nvidia' : 'groq')),secret=()=>process.env.JWT_SECRET}={}){
   const unavailableStore={get:async()=>null};
   const settings={selectedProvider:readEditorProvider,preferEnvironmentKey:true,store:unavailableStore};
   ai??=createOpenAIService({...settings,environmentKey:()=>readEditorKey('openai')});
@@ -33,6 +34,7 @@ export function createAssistantRouter({ai,groq,secret=()=>process.env.JWT_SECRET
   }
   router.post('/ai/command',authenticate,route(async(req,res)=>{
     const body=req.body||{};
+    if(req.user.companyId===1 && req.user.role==='admin' && voiceUsesNvidia(body,voiceProvider()))return res.set('Cache-Control','no-store').json(await nvidia.chat(req.user,body));
     if(['groq','openai'].includes(body.mode))return res.set('Cache-Control','no-store').json(await(body.mode==='groq'?groq:ai).chat(req.user,body));
     const message=body.message??body.text;
     if(typeof message!=='string'||!message.trim()||message.length>4000)return res.status(400).json({error:'Napíšte správu asistentovi.'});
