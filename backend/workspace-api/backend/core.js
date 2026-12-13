@@ -75,7 +75,7 @@ export async function saveInvoice(client, companyId, type, raw) {
 export function invoiceSelect(type) {
   const party = type === 'input' ? 'COALESCE(supplier,supplier_name)' : 'COALESCE(customer,customer_name)';
   const issueDate = type === 'output' ? 'COALESCE(issue_date,date)' : 'issue_date';
-  return `id,invoice_number,${party} AS party,${issueDate} AS issue_date,due_date,payment_date,
+  return `id,invoice_number,${party} AS party,to_char(${issueDate},'YYYY-MM-DD') AS issue_date,to_char(due_date,'YYYY-MM-DD') AS due_date,to_char(payment_date,'YYYY-MM-DD') AS payment_date,
     COALESCE(amount_without_vat,net_amount) AS amount_without_vat,
     COALESCE(vat_amount,vat) AS vat_amount,COALESCE(total_amount,amount) AS total_amount,
     COALESCE(currency,'EUR') AS currency,COALESCE(status,'unpaid') AS status,description,items,billing_details`;
@@ -289,10 +289,12 @@ export function createCoreRouter(db, { ai, groq } = {}) {
     if (!Number.isInteger(year) || (month && !Number.isInteger(month))) throw new HttpError(400, 'Neplatné obdobie.');
     const rows = [];
     for (const type of ['input', 'output']) {
-      const result = await db.query(`SELECT ${invoiceSelect(type)} FROM ${tables[type]} WHERE company_id=$1 AND EXTRACT(YEAR FROM ${type === 'output' ? 'COALESCE(issue_date,date)' : 'issue_date'})=$2`, [req.user.companyId, year]);
+      const issue = type === 'output' ? 'COALESCE(issue_date,date)' : 'issue_date';
+      const query = `SELECT ${invoiceSelect(type)} FROM ${tables[type]} WHERE company_id=$1 AND EXTRACT(YEAR FROM ${issue})=$2${month === null ? '' : ` AND EXTRACT(MONTH FROM ${issue})=$3`}`;
+      const result = await db.query(query, month === null ? [req.user.companyId, year] : [req.user.companyId, year, month]);
       rows.push(...result.rows.map(row => ({ ...row, type })));
     }
-    const selected = month ? rows.filter(row => Number((row.issue_date instanceof Date ? row.issue_date.toISOString() : String(row.issue_date)).slice(5,7)) === month) : rows;
+    const selected = rows;
     const currencies = [...new Set(selected.map(row => row.currency))].sort();
     const totals = currencies.map(currency => {
       const relevant = selected.filter(row => row.currency === currency), sum = (type, field) => relevant.filter(row => row.type === type && row.status !== 'draft').reduce((total, row) => total + Math.round(Number(row[field] || 0)*100), 0)/100;
