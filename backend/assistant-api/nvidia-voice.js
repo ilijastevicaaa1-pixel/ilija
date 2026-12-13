@@ -5,7 +5,7 @@ export const NVIDIA_MODEL = 'nvidia/nemotron-3.5-lightning-30b-a3b';
 export const NVIDIA_ENDPOINT = 'https://integrate.api.nvidia.com/v1';
 export const voiceUsesNvidia = (body, provider) =>
   provider === 'nvidia' && body?.mode === 'groq' &&
-  typeof body.message === 'string' && body.message.startsWith('Hlasovy rozhovor:');
+  typeof body.message === 'string' && /^Hlasov[y\u00fd] rozhovor:/u.test(body.message.normalize('NFC'));
 
 export function createNvidiaVoiceService({
   environmentKey = () => process.env.NVIDIA_API_KEY,

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createNvidiaVoiceService, NVIDIA_ENDPOINT, NVIDIA_MODEL, voiceUsesNvidia } from './nvidia-voice.js';
 const voice = { mode: 'groq', message: 'Hlasovy rozhovor: Povedz ahoj.', history: [{ role: 'user', text: 'MUST NOT BE SENT' }] };
 assert.ok(voiceUsesNvidia(voice,'nvidia'));
+assert.ok(voiceUsesNvidia({...voice,message:'Hlasov\u00fd rozhovor: odpovedaj stru\u010dne po slovensky.'},'nvidia'));
 assert.ok(!voiceUsesNvidia(voice,undefined));
 assert.ok(!voiceUsesNvidia({...voice,message:'Plain chat'},'nvidia'));
 assert.ok(!voiceUsesNvidia({...voice,mode:'menu'},'nvidia'));
